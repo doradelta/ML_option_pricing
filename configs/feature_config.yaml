@@ -1,0 +1,204 @@
+# Feature Engineering Configuration
+# Options ML Project
+
+# General Settings
+general:
+  min_samples: 252  # Minimum samples for feature calculation
+  lookback_period: 252  # Default lookback in days
+  feature_scaling: zscore  # zscore, minmax, robust
+
+# Volatility Features
+volatility:
+  enabled: true
+  
+  historical:
+    windows:
+      - 5
+      - 10
+      - 21
+      - 63
+      - 126
+      - 252
+    estimators:
+      - close_to_close
+      - parkinson
+      - garman_klass
+      - yang_zhang
+      
+  implied:
+    compute_iv_rank: true
+    compute_iv_percentile: true
+    rank_window: 252
+    
+  term_structure:
+    enabled: true
+    expirations:
+      - 7
+      - 30
+      - 60
+      - 90
+    compute_slope: true
+    compute_curvature: true
+    
+  skew:
+    enabled: true
+    delta_levels:
+      - 0.10
+      - 0.25
+      - 0.50
+    compute_put_call_skew: true
+    compute_risk_reversal: true
+    
+  cone:
+    enabled: true
+    percentiles:
+      - 10
+      - 25
+      - 50
+      - 75
+      - 90
+
+# Price Action Features
+price_action:
+  enabled: true
+  
+  moving_averages:
+    sma_periods:
+      - 10
+      - 20
+      - 50
+      - 100
+      - 200
+    ema_periods:
+      - 9
+      - 21
+      - 55
+      
+  momentum:
+    rsi_period: 14
+    macd:
+      fast: 12
+      slow: 26
+      signal: 9
+    stochastic:
+      k_period: 14
+      d_period: 3
+    cci_period: 20
+    williams_r_period: 14
+    
+  volatility:
+    atr_period: 14
+    bollinger:
+      period: 20
+      std_dev: 2
+      
+  trend:
+    adx_period: 14
+    
+  support_resistance:
+    enabled: true
+    lookback: 20
+    tolerance: 0.02
+    
+  volume:
+    compute_vwap: true
+    compute_obv: true
+    compute_volume_profile: true
+
+# Options Flow Features
+options_flow:
+  enabled: true
+  
+  put_call_ratio:
+    compute_volume_ratio: true
+    compute_oi_ratio: true
+    windows:
+      - 1
+      - 5
+      - 10
+      - 21
+      
+  gamma_exposure:
+    enabled: true
+    compute_dealer_gex: true
+    compute_dex: true
+    
+  unusual_activity:
+    enabled: true
+    volume_threshold_multiplier: 2.0
+    premium_threshold: 100000
+    min_contracts: 100
+    
+  max_pain:
+    enabled: true
+    
+  aggregations:
+    by_expiration: true
+    by_strike: true
+    by_delta: true
+
+# Regime Features
+regime:
+  enabled: true
+  
+  vix:
+    thresholds:
+      low: 15
+      medium: 20
+      high: 30
+      extreme: 40
+    compute_term_structure: true
+    
+  trend:
+    method: sma_crossover  # sma_crossover, adx, linear_regression
+    short_window: 20
+    long_window: 50
+    
+  correlation:
+    compute: true
+    benchmark: SPY
+    rolling_window: 21
+    
+  hidden_markov:
+    enabled: true
+    n_states: 3
+    features:
+      - returns
+      - volatility
+      - volume
+
+# Feature Selection
+feature_selection:
+  enabled: true
+  method: mutual_info  # mutual_info, correlation, importance
+  n_features: 50
+  
+  correlation_filter:
+    enabled: true
+    threshold: 0.95
+
+# Target Variables
+targets:
+  prediction_horizons:
+    - 5
+    - 10
+    - 21
+    
+  directional:
+    enabled: true
+    classes: 5  # strong_bearish, bearish, neutral, bullish, strong_bullish
+    thresholds:
+      - -3.0
+      - -0.5
+      - 0.5
+      - 3.0
+      
+  volatility:
+    enabled: true
+    predict_absolute: true
+    predict_change: true
+    predict_iv_rv_spread: true
+    
+  time_spreads:
+    enabled: true
+    predict_term_structure_change: true

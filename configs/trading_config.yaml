@@ -1,0 +1,230 @@
+# Trading Configuration
+# Options ML Project
+
+# General Settings
+general:
+  trading_hours:
+    market_open: "09:30"
+    market_close: "16:00"
+    timezone: America/New_York
+    
+  trading_days:
+    - monday
+    - tuesday
+    - wednesday
+    - thursday
+    - friday
+
+# Account Settings
+account:
+  initial_capital: 100000.0
+  margin_multiplier: 2.0
+  cash_reserve_pct: 0.10
+
+# Position Sizing
+position_sizing:
+  method: kelly  # fixed, kelly, volatility_scaled, equal_weight
+  
+  fixed:
+    contracts_per_trade: 1
+    max_position_value: 5000
+    
+  kelly:
+    fraction: 0.25  # Kelly fraction (typically 0.25-0.5)
+    max_position_pct: 0.05
+    
+  volatility_scaled:
+    target_volatility: 0.15
+    lookback_days: 20
+
+# Risk Management
+risk_management:
+  # Position Limits
+  position_limits:
+    max_positions: 10
+    max_position_pct: 0.10  # Max 10% of capital per position
+    max_sector_exposure: 0.30
+    max_single_stock_exposure: 0.15
+    
+  # Greeks Limits
+  greeks_limits:
+    max_portfolio_delta: 500
+    max_portfolio_gamma: 100
+    max_portfolio_theta: -500
+    max_portfolio_vega: 1000
+    min_portfolio_delta: -500
+    
+  # Loss Limits
+  loss_limits:
+    max_daily_loss_pct: 0.02
+    max_weekly_loss_pct: 0.05
+    max_monthly_loss_pct: 0.10
+    max_position_loss_pct: 0.50
+    
+  # Stop Loss
+  stop_loss:
+    enabled: true
+    type: percentage  # percentage, atr, volatility
+    percentage: 0.50  # 50% of premium paid
+    
+  # Take Profit
+  take_profit:
+    enabled: true
+    type: percentage
+    percentage: 1.00  # 100% profit target
+
+# Strategy Parameters
+strategies:
+  # Directional Strategies
+  directional:
+    enabled: true
+    
+    vertical_spreads:
+      enabled: true
+      min_probability_otm: 0.30
+      max_probability_otm: 0.70
+      target_delta: 0.30
+      max_spread_width: 5
+      
+    debit_spreads:
+      min_risk_reward: 1.5
+      max_debit_pct: 0.03  # Max 3% of capital
+      
+    credit_spreads:
+      min_credit_pct: 0.25  # Min 25% of width
+      max_risk_pct: 0.02  # Max 2% of capital at risk
+      
+  # Volatility Strategies
+  volatility:
+    enabled: true
+    
+    straddles:
+      enabled: true
+      target_expiration_days: 30
+      iv_percentile_long: 20  # Buy below 20th percentile
+      iv_percentile_short: 80  # Sell above 80th percentile
+      
+    strangles:
+      enabled: true
+      delta_range:
+        - 0.16
+        - 0.30
+      min_premium_ratio: 0.05
+      
+    butterflies:
+      enabled: true
+      wing_width: 5
+      max_debit_pct: 0.01
+      
+    iron_condors:
+      enabled: true
+      put_delta: 0.16
+      call_delta: 0.16
+      wing_width: 5
+      min_credit_ratio: 0.33
+      
+  # Time Spread Strategies
+  time_spreads:
+    enabled: true
+    
+    calendars:
+      enabled: true
+      front_expiration_days: 7
+      back_expiration_days: 30
+      target_strike: atm
+      
+    diagonals:
+      enabled: true
+      strike_offset: 1  # Number of strikes OTM
+
+# Entry Rules
+entry:
+  min_confidence: 0.60  # Minimum model confidence
+  min_expected_return: 0.05  # Minimum expected return
+  
+  liquidity_filters:
+    min_option_volume: 100
+    min_open_interest: 500
+    max_bid_ask_spread_pct: 0.10
+    
+  iv_filters:
+    min_iv: 0.10
+    max_iv: 2.00
+    
+  expiration_filters:
+    min_dte: 7
+    max_dte: 60
+    avoid_earnings: true
+    earnings_buffer_days: 5
+
+# Exit Rules
+exit:
+  time_based:
+    close_at_expiration_dte: 1
+    max_holding_days: 30
+    
+  profit_targets:
+    target_1:
+      pct: 0.50
+      close_pct: 0.50  # Close 50% at 50% profit
+    target_2:
+      pct: 0.75
+      close_pct: 0.25
+    target_3:
+      pct: 1.00
+      close_pct: 0.25
+      
+  adjustments:
+    enabled: true
+    roll_at_delta: 0.70
+    roll_to_expiration_dte: 30
+
+# Execution Settings
+execution:
+  order_type: limit
+  limit_offset: 0.02  # 2% inside mid
+  time_in_force: day
+  
+  slippage:
+    model: linear  # fixed, linear, square_root
+    base_slippage: 0.01
+    volume_impact: 0.0001
+    
+  commission:
+    per_contract: 0.65
+    base_fee: 0.00
+    exchange_fees: 0.05
+
+# Alerts and Notifications
+alerts:
+  enabled: true
+  
+  triggers:
+    - position_opened
+    - position_closed
+    - stop_loss_hit
+    - take_profit_hit
+    - risk_limit_breach
+    - daily_pnl_threshold
+    
+  channels:
+    email:
+      enabled: false
+      recipients: []
+      
+    slack:
+      enabled: false
+      webhook_url: ""
+      
+    sms:
+      enabled: false
+      phone_numbers: []
+
+# Logging
+logging:
+  level: INFO
+  log_trades: true
+  log_signals: true
+  log_risk_checks: true
+  save_to_file: true
+  log_path: ./logs/trading
